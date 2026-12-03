@@ -17,6 +17,8 @@ The [machine-readable report](../ml/backtest/results/web_7.42a.json) includes a 
 
 Keep the 7.42a snapshot as a candidate. The next comparison needs more disjoint Captains Mode dates and a Captains Mode-trained snapshot, so the contextual ranking and popularity baseline can use the same mode and training period. The runtime default stays on the shipped snapshot while the two are evaluated.
 
+The [expanded league corpus](OPENDOTA_LEAGUE_CORPUS.md) includes two earlier patches for chronological validation.
+
 ## Replay the archived comparison
 
 From the repository root, unpack the candidate and copy the roster into the same directory:
