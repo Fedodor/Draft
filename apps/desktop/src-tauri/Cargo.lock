@@ -876,6 +876,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "draft-core"
+version = "0.1.0"
+dependencies = [
+ "chrono",
+ "serde",
+]
+
+[[package]]
 name = "dtoa"
 version = "1.0.11"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3934,6 +3942,7 @@ dependencies = [
  "config",
  "dashmap",
  "dirs 5.0.1",
+ "draft-core",
  "hyper 1.11.0",
  "lazy_static",
  "log",

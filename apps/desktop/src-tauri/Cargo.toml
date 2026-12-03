@@ -9,6 +9,7 @@ edition = "2021"
 tauri-build = { version = "2", features = [] }
 
 [dependencies]
+draft-core = { path = "../../../crates/draft-core" }
 # Tauri
 tauri = { version = "2", features = ["tray-icon"] }
 tauri-plugin-log = "2"
