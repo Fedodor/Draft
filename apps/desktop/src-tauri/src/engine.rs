@@ -15,9 +15,11 @@ use tracing::{debug, info, warn};
 pub mod scorer;
 pub mod simulation;
 
+#[cfg(test)]
+use scorer::{active_weights, blended_total, context_total, W_MATCHUP};
+
 use scorer::{
-    CompositionScorer, MLScorer, MatchupScorer, Scorer, SynergyScorer, POPULARITY_ORDER_SHARE,
-    W_COMFORT, W_COMPOSITION, W_MATCHUP, W_META, W_ML, W_SYNERGY,
+    CompositionScorer, MLScorer, MatchupScorer, Scorer, SynergyScorer, POPULARITY_ORDER_SHARE, W_ML,
 };
 
 /// Rank available heroes by how often teams banned them on `patch`.
@@ -65,41 +67,6 @@ fn team_label(team: TeamSide) -> &'static str {
         TeamSide::Radiant => "radiant",
         TeamSide::Dire => "dire",
     }
-}
-
-/// Component weights for the current ML mode. With ML disabled the remaining
-/// weights are renormalized so they still sum to 1.0.
-fn active_weights(ml_enabled: bool) -> [f32; 6] {
-    if ml_enabled {
-        return [W_MATCHUP, W_SYNERGY, W_COMPOSITION, W_META, W_COMFORT, W_ML];
-    }
-
-    let heuristic_sum = W_MATCHUP + W_SYNERGY + W_COMPOSITION + W_META + W_COMFORT;
-    [
-        W_MATCHUP / heuristic_sum,
-        W_SYNERGY / heuristic_sum,
-        W_COMPOSITION / heuristic_sum,
-        W_META / heuristic_sum,
-        W_COMFORT / heuristic_sum,
-        0.0,
-    ]
-}
-
-/// Weighted sum of the six contextual components, clamped to [0, 1].
-fn context_total(values: [f32; 6], ml_enabled: bool) -> f32 {
-    let weights = active_weights(ml_enabled);
-    values
-        .iter()
-        .zip(weights.iter())
-        .map(|(value, weight)| value * weight)
-        .sum::<f32>()
-        .clamp(0.0, 1.0)
-}
-
-/// Final ordering score: popularity carries [`POPULARITY_ORDER_SHARE`], the
-/// contextual components the remainder. Both inputs are in [0, 1].
-fn blended_total(context: f32, popularity: f32) -> f32 {
-    (POPULARITY_ORDER_SHARE * popularity + (1.0 - POPULARITY_ORDER_SHARE) * context).clamp(0.0, 1.0)
 }
 
 /// Indices of totals that can still reach the top `limit` when a component
@@ -803,40 +770,8 @@ impl DraftEngine {
         self.state.read().clone()
     }
 
-    /// Popularity percentile of every available hero on the active patch, in
-    /// [0, 1] where 1 is the most-picked hero in the current pool.
-    ///
-    /// The shipped ordering is popularity-first: the seeded per-patch pick rate
-    /// is the primary signal and the contextual components refine it. Ranks are
-    /// computed inside the current pool so the value is scale-free. A hero with
-    /// no seeded pick rate keeps the neutral 0.5 instead of being treated as
-    /// never picked, because a hero added after the meta snapshot has no row.
     fn popularity_percentiles(&self, state: &DraftState) -> HashMap<HeroId, f32> {
-        let mut known: Vec<(&HeroId, f32)> = state
-            .available_heroes
-            .iter()
-            .filter_map(|hero_id| {
-                self.meta_data
-                    .hero_pickrates
-                    .get(hero_id)
-                    .copied()
-                    .map(|rate| (hero_id, rate))
-            })
-            .collect();
-
-        let mut percentiles: HashMap<HeroId, f32> = state
-            .available_heroes
-            .iter()
-            .map(|hero_id| (hero_id.clone(), 0.5))
-            .collect();
-        if known.len() > 1 {
-            known.sort_by(|a, b| b.1.total_cmp(&a.1).then(a.0 .0.cmp(&b.0 .0)));
-            let last = (known.len() - 1) as f32;
-            for (rank, (hero_id, _)) in known.iter().enumerate() {
-                percentiles.insert((*hero_id).clone(), 1.0 - rank as f32 / last);
-            }
-        }
-        percentiles
+        scorer::popularity_percentiles(state, &self.meta_data.hero_pickrates)
     }
 
     /// Popularity percentile for one hero in `state`'s pool. The debug and
@@ -967,32 +902,27 @@ impl DraftEngine {
         popularity: f32,
         ml: f32,
     ) -> ScoreBreakdown {
-        let matchup = self.scorer.matchup_scorer.score(hero, state, team);
-        let synergy = self.scorer.synergy_scorer.score(hero, state, team);
-        let composition = self.scorer.composition_scorer.score(hero, state, team);
-        let meta = self.get_meta_score(&hero.id);
-        let comfort = self.get_comfort_score(&hero.id);
-
-        let context = context_total(
-            [matchup, synergy, composition, meta, comfort, ml],
-            self.ml_enabled,
-        );
-        let total = blended_total(context, popularity);
-
-        ScoreBreakdown {
-            popularity,
-            matchup,
-            synergy,
-            composition,
-            meta,
-            comfort,
-            ml,
-            total,
-        }
+        scorer::score_candidate(
+            hero,
+            state,
+            team,
+            (
+                &self.scorer.matchup_scorer,
+                &self.scorer.synergy_scorer,
+                &self.scorer.composition_scorer,
+            ),
+            scorer::CandidateContext {
+                popularity,
+                meta: self.get_meta_score(&hero.id),
+                comfort: self.get_comfort_score(&hero.id),
+                ml,
+                ml_enabled: self.ml_enabled,
+            },
+        )
     }
 
     /// Enable or disable the ML component at runtime. Disabling it also
-    /// renormalizes the heuristic weights (see [`active_weights`]) and drops
+    /// renormalizes the heuristic weights (see [`scorer::active_weights`]) and drops
     /// cached recommendations.
     pub fn set_ml_enabled(&mut self, enabled: bool) {
         if self.ml_enabled != enabled {

@@ -251,6 +251,24 @@ Start with the live status, not the older design notes:
 Older step documents retain historical numbers where they are not the source
 of truth. `ROADMAP.md` and the current code win.
 
+## Web draft service
+
+The desktop app and web service share the Rust scoring code in `crates/draft-core`.
+The web service loads the bundled hero catalog and scoring snapshot at startup. Its
+ranking uses historical pick rates and draft context. The API reports the snapshot
+patch, generation date, scored pool size, and any picks absent from the snapshot.
+
+From the repository root, start the HTTP service with:
+
+```bash
+cargo run --locked --release --manifest-path crates/draft-service/Cargo.toml
+```
+
+The default address is `127.0.0.1:8090`. Set `DRAFT_LISTEN_ADDR` to override it, or
+`DRAFT_SEED_DIR` to load a different directory containing `heroes.json` and
+`scoring_seed.json`. The service provides `GET /health` and `POST /suggestions`.
+Keep it on the application network and proxy requests through the web backend.
+
 ## Known limitations
 
 - The ML model is near a constant baseline and the gate fails it.
