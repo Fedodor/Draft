@@ -1,0 +1,62 @@
+{
+  "patch": "7.42a",
+  "training_cutoff": "2026-11-30T00:00:00Z",
+  "test_end": "2026-12-03T00:00:00Z",
+  "mode": "Captains Mode",
+  "candidate_roster_size": 126,
+  "all_pick_training_matches": 7200,
+  "captains_mode_training_matches": 41,
+  "held_out_matches": 29,
+  "invalid_drafts": 0,
+  "metrics": {
+    "all": {
+      "picks": 290,
+      "covered_targets": 285,
+      "rust_fresh_top1": 0,
+      "rust_fresh_top3": 15,
+      "popularity_all_pick_top1": 0,
+      "popularity_all_pick_top3": 12,
+      "popularity_captains_mode_top1": 17,
+      "popularity_captains_mode_top3": 43,
+      "rust_archived_top1": 5,
+      "rust_archived_top3": 6
+    },
+    "picks_1_2": {
+      "picks": 58,
+      "covered_targets": 57,
+      "rust_fresh_top1": 0,
+      "rust_fresh_top3": 7,
+      "popularity_all_pick_top1": 0,
+      "popularity_all_pick_top3": 6,
+      "popularity_captains_mode_top1": 1,
+      "popularity_captains_mode_top3": 7,
+      "rust_archived_top1": 0,
+      "rust_archived_top3": 0
+    },
+    "picks_3_6": {
+      "picks": 116,
+      "covered_targets": 114,
+      "rust_fresh_top1": 0,
+      "rust_fresh_top3": 4,
+      "popularity_all_pick_top1": 0,
+      "popularity_all_pick_top3": 4,
+      "popularity_captains_mode_top1": 10,
+      "popularity_captains_mode_top3": 27,
+      "rust_archived_top1": 3,
+      "rust_archived_top3": 3
+    },
+    "picks_7_10": {
+      "picks": 116,
+      "covered_targets": 114,
+      "rust_fresh_top1": 0,
+      "rust_fresh_top3": 4,
+      "popularity_all_pick_top1": 0,
+      "popularity_all_pick_top3": 2,
+      "popularity_captains_mode_top1": 6,
+      "popularity_captains_mode_top3": 9,
+      "rust_archived_top1": 2,
+      "rust_archived_top3": 3
+    }
+  },
+  "draft_export_sha256": "6432ce2c36d7fcc9eaca3a28b834d00754274530b479372be7dfae69e8590751"
+}
