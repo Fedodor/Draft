@@ -642,7 +642,7 @@ pub fn build_feature_map(
         for (key, getter) in sem_keys {
             let total: f32 = picks
                 .iter()
-                .map(|p| semantics.get(&p.hero_id).map(&getter).unwrap_or(0.5))
+                .map(|p| semantics.get(&p.hero_id).map(getter).unwrap_or(0.5))
                 .sum();
             f.insert(format!("{team_name}_avg_{key}"), total / n);
         }
