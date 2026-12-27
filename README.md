@@ -1,5 +1,7 @@
 # Smart Draft Assistant
 
+[![CI](https://github.com/Fedodor/Draft/actions/workflows/ci.yml/badge.svg)](https://github.com/Fedodor/Draft/actions/workflows/ci.yml)
+
 A local-first desktop companion for Dota 2 drafting. It reads the live draft
 through Game State Integration (GSI), scores heroes with a deterministic
 engine, explains every recommendation, and can optionally load an experimental
@@ -24,6 +26,20 @@ ONNX model.
 | Live GSI replay | Not verified | Payload-level tests exist; no captured real session was replayed in CI |
 | Tauri runtime smoke test | Automated in CI | `scripts/ui_smoke.ps1` drives the dev build (`gui-smoke`) and the installed NSIS bundle (`gui-smoke-bundle`) over WebView2 CDP: CSP assets, four tabs, GSI→UI, card/header layout at 900 and 800 px, overlay toggle, embedded-asset origin, model/DLL resource resolution, and in-app search latency with ML on and off |
 | First-run state | Working | An unseeded database shows a notice with the seeder commands instead of an empty-looking draft |
+
+## How a suggestion reaches the screen
+
+```mermaid
+flowchart LR
+    G[Game events] --> V[Validate and deduplicate]
+    V --> D[Draft state]
+    D --> S[Rank available heroes]
+    H[(SQLite snapshot)] --> S
+    S --> B[Look ahead at opponent responses]
+    B --> UI[Recommendations and score breakdown]
+```
+
+[Scoring details](docs/ENGINE.md) · [Model evaluation](#model-quality) · [Setup](#quick-start)
 
 ## Quick start
 
@@ -113,19 +129,10 @@ The single quality gate mirrors CI:
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts\verify.ps1
 ```
 
-It runs 14 steps: secret scan, seed-patch consistency, Rust format/clippy/tests
-(desktop and seeders), frontend lint/typecheck/build/tests, Python byte-compile,
-the ML contract/quality-gate tests, and the remaining Python suite. Current
-baseline:
-
-| Check | Result |
-| --- | --- |
-| Rust library tests | 87 passed, 2 ignored (benchmarks) |
-| Rust seeders | 2 passed |
-| Frontend tests | 32 passed (5 files) |
-| Python contract + gate tests | 14 passed |
-| Remaining Python suite | 152 passed |
-| Full gate | 14/14 steps |
+The gate checks credentials, patch consistency, Rust formatting and tests,
+frontend builds, Python tests and the ML inference contract.
+[View current results](https://github.com/Fedodor/Draft/actions/workflows/ci.yml)
+for each commit. Data-dependent checks report a skip when their input is absent.
 
 `pwsh` is not installed in the verified environment; use Windows PowerShell as
 above.

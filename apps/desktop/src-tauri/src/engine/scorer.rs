@@ -196,12 +196,26 @@ mod tests {
     }
 
     #[test]
-    fn test_canonical_role_normalizes_case_and_aliases() {
-        assert_eq!(canonical_role("Carry"), Some("carry".to_string()));
-        assert_eq!(canonical_role("SUPPORT"), Some("support".to_string()));
-        assert_eq!(canonical_role("Pusher"), Some("push".to_string()));
-        assert_eq!(canonical_role("Disable"), Some("disabler".to_string()));
-        assert_eq!(canonical_role("  "), None);
+    fn test_composition_normalizes_roles_on_both_sides() {
+        for (ally, candidate) in [
+            ("Carry", "carry"),
+            ("support", "SUPPORT"),
+            ("Pusher", "push"),
+            ("disabler", "Disable"),
+        ] {
+            let roles = [(HeroId(1), vec![ally.to_string()])].into_iter().collect();
+            let scorer = CompositionScorer::new().with_hero_roles(roles);
+            let mut state = DraftState::default();
+            state.radiant_picks.push(pick(1, TeamSide::Radiant));
+            let score = scorer.score(&hero(2, &[candidate]), &state, TeamSide::Radiant);
+            assert!((score - 2.0 / 3.0).abs() < 1e-5, "{ally} vs {candidate}");
+        }
+        let empty = CompositionScorer::new().score(
+            &hero(2, &["  "]),
+            &DraftState::default(),
+            TeamSide::Radiant,
+        );
+        assert_eq!(empty, 0.5);
     }
 
     #[test]
@@ -220,8 +234,11 @@ mod tests {
             (score - 2.0 / 3.0).abs() < 1e-5,
             "expected carry weight to apply and ally count to be normalized, got {score}"
         );
-        assert_eq!(scorer.role_weights.get("carry"), Some(&0.9));
-        assert_eq!(scorer.role_weights.get("push"), Some(&0.5));
+        // A missing push role and one allied carry exercise both weights.
+        let mixed = hero(3, &["Carry", "Pusher"]);
+        let weighted = scorer.score(&mixed, &state, TeamSide::Radiant);
+        let expected = (0.9 * (2.0 / 3.0) + 0.5) / (0.9 + 0.5);
+        assert!((weighted - expected).abs() < 1e-5);
     }
 
     #[test]
