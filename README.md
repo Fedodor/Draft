@@ -12,6 +12,13 @@ ONNX model.
 > trustworthy: it fails the quality gate and is disabled by default. See
 > [Model quality](#model-quality) before enabling it.
 
+<p align="center">
+  <img src="docs/screenshots/picks.png" alt="Desktop picks view with priority scores and matchup explanations" width="62%">
+  <img src="docs/screenshots/overlay.png" alt="Compact draft overlay with three suggested heroes" width="31%">
+</p>
+
+The Windows UI test captured this six-pick scenario. [See the latency measurements](https://github.com/Fedodor/Fedodor/tree/main/projects/smart-draft) or [run the app](#quick-start).
+
 ## What works
 
 | Area | Status | Notes |
