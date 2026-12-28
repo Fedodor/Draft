@@ -1,6 +1,12 @@
 # Smart Draft Assistant
 
 [![CI](https://github.com/Fedodor/Draft/actions/workflows/ci.yml/badge.svg)](https://github.com/Fedodor/Draft/actions/workflows/ci.yml)
+![Rust](https://img.shields.io/badge/Rust-A13D12?style=flat-square&logo=rust&logoColor=white)
+![Tauri](https://img.shields.io/badge/Tauri-27576A?style=flat-square&logo=tauri&logoColor=white)
+![React](https://img.shields.io/badge/React-087EA4?style=flat-square&logo=react&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=white)
+![Python](https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white)
+![ONNX](https://img.shields.io/badge/ONNX-005CED?style=flat-square&logo=onnx&logoColor=white)
 
 A local-first desktop companion for Dota 2 drafting. It reads the live draft
 through Game State Integration (GSI), scores heroes with a deterministic
